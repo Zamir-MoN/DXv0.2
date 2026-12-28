@@ -258,13 +258,14 @@ export default function Logo3D({
       const easeOut = 1 - Math.pow(1 - entrance, 4);
 
       const sp = scrollProgressRef?.current ?? 0;
-      const idleY = prefersReduced ? 0 : Math.sin(t * 0.42) * 0.08;
-      const idleFloat = prefersReduced ? 0 : Math.sin(t * 0.78) * 0.032;
+      const scrollTilt = Math.min(1, sp * 2.1); // peaks early as the card rises
+      const idleY = prefersReduced ? 0 : Math.sin(t * 0.42) * 0.08 * (1 - scrollTilt * 0.7);
+      const idleFloat = prefersReduced ? 0 : Math.sin(t * 0.78) * 0.032 * (1 - scrollTilt * 0.6);
 
       pivot.scale.setScalar(baseScale * (0.86 + 0.14 * easeOut));
-      pivot.rotation.y = (1 - easeOut) * -0.4 + idleY + pointer.x * 0.2 + sp * 0.72;
-      pivot.rotation.x = (1 - easeOut) * 0.1 - pointer.y * 0.1 + sp * 0.14;
-      pivot.position.y = 0.28 + idleFloat + (1 - easeOut) * -0.24 + sp * 0.24;
+      pivot.rotation.y = (1 - easeOut) * -0.4 + idleY + pointer.x * 0.2 + scrollTilt * 0.92;
+      pivot.rotation.x = (1 - easeOut) * 0.1 - pointer.y * 0.1 - scrollTilt * 0.42;
+      pivot.position.y = 0.28 + idleFloat + (1 - easeOut) * -0.24 + scrollTilt * 0.34;
 
       renderer.render(scene, camera);
     };
