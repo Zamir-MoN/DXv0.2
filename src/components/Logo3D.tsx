@@ -258,6 +258,9 @@ export default function Logo3D({
       const easeOut = 1 - Math.pow(1 - entrance, 4);
 
       const sp = scrollProgressRef?.current ?? 0;
+      // Pause WebGL render once the logo has vanished so the showreel zoom gets 100% GPU headroom
+      if (sp > 0.32) return;
+
       const scrollTilt = Math.min(1, sp * 2.1); // peaks early as the card rises
       const idleY = prefersReduced ? 0 : Math.sin(t * 0.42) * 0.08 * (1 - scrollTilt * 0.7);
       const idleFloat = prefersReduced ? 0 : Math.sin(t * 0.78) * 0.032 * (1 - scrollTilt * 0.6);

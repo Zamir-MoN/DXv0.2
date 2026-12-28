@@ -267,6 +267,7 @@ export default function GradientWaves({
   mouseStrength = 0.6,
   swellOnClick = true,
   paused = false,
+  pauseScrollRef,
   dpr = 1.5,
   className = '',
   style,
@@ -275,6 +276,8 @@ export default function GradientWaves({
   const containerRef = useRef(null);
   const onIntroCompleteRef = useRef(onIntroComplete);
   onIntroCompleteRef.current = onIntroComplete;
+  const pauseScrollRefLocal = useRef(pauseScrollRef);
+  pauseScrollRefLocal.current = pauseScrollRef;
 
   const horizon = useMemo(() => parseColor(horizonColor, [0.32, 0.15, 1]) ?? [0.32, 0.15, 1], [horizonColor]);
   const wave = useMemo(() => parseColor(waveColor, [1, 0.62, 0.99]) ?? [1, 0.62, 0.99], [waveColor]);
@@ -519,6 +522,13 @@ export default function GradientWaves({
     const tick = now => {
       state.raf = 0;
       if (!state.visible || document.hidden) return;
+      // Skip expensive WebGL2 raymarching once the hero scrim fully covers the waves
+      const pRef = pauseScrollRefLocal.current;
+      if (pRef && pRef.current > 0.3) {
+        state.last = now;
+        state.raf = requestAnimationFrame(tick);
+        return;
+      }
       const s = settingsRef.current;
       const dt = state.last ? Math.min((now - state.last) / 1000, 0.05) : 0;
       state.last = now;

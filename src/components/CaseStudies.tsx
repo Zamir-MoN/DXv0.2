@@ -108,67 +108,63 @@ export default function CaseStudies({ onSelectCase }: CaseStudiesProps) {
         View →
       </div>
 
-      <div className="f3-container">
-        <div className="flex flex-col gap-28 md:gap-40 lg:gap-48">
+      <div className="w-full max-w-[1920px] mx-auto px-5 sm:px-7 lg:pl-10 lg:pr-6 xl:pl-12 xl:pr-8">
+        <div className="flex flex-col gap-20 md:gap-28 lg:gap-32">
           {CASE_STUDIES.map((cs) => (
             <article
               key={cs.id}
-              className="wv-row grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start"
+              className="wv-row grid grid-cols-1 lg:grid-cols-[minmax(250px,24%)_1fr] gap-8 lg:gap-8 xl:gap-10 items-stretch"
             >
-              {/* Left Info Column (~255-320px sticky on desktop) */}
-              <div className="lg:col-span-4 xl:col-span-3 lg:sticky lg:top-28 flex flex-col justify-between gap-8 lg:min-h-[420px]">
-                <div className="flex flex-col gap-4">
-                  <span className="wv-text-anim text-[18px] md:text-[20px] leading-[28px] tracking-[-0.4px] text-white/70">
+              {/* Left Info Column — full-height split matching reference: title/desc top, stats pinned flush bottom */}
+              <div className="flex flex-col justify-between gap-10 lg:pt-14 lg:pb-6 lg:pr-4">
+                <div className="flex flex-col gap-5">
+                  <span className="wv-text-anim text-[17px] md:text-[18px] leading-[1.3] tracking-[-0.02em] text-white/75">
                     {cs.client}
                   </span>
-                  <h3 className="wv-text-anim text-[28px] md:text-[32px] leading-[1.2] tracking-[-0.96px] font-medium text-white">
+                  <h3 className="wv-text-anim text-[28px] md:text-[32px] leading-[1.15] tracking-[-0.03em] font-semibold text-white max-w-[15ch]">
                     <button
                       type="button"
                       onClick={() => onSelectCase(cs)}
-                      className="text-left f3-underline-sweep cursor-pointer"
+                      className="text-left hover:text-white/85 transition-colors cursor-pointer"
                     >
                       {cs.headline}
                     </button>
                   </h3>
-                  <p className="wv-text-anim text-[16px] leading-[22.4px] tracking-[-0.32px] text-white/50">
+                  <p className="wv-text-anim text-[14px] md:text-[15px] leading-[1.52] tracking-[-0.015em] text-white/50 max-w-[26ch]">
                     {cs.description}
                   </p>
                 </div>
 
-                {/* Stats */}
-                <div className="wv-text-anim grid grid-cols-2 lg:grid-cols-1 gap-6 pt-6 border-t border-white/10">
-                  {cs.stats.map((st) => (
-                    <div key={st.label}>
-                      <div className="text-[28px] md:text-[32px] leading-[1.15] tracking-[-0.96px] text-white font-normal tabular-nums">
+                {/* Stats anchored cleanly to the very bottom edge aligned with the image */}
+                <div className="wv-text-anim grid grid-cols-2 lg:grid-cols-1">
+                  {cs.stats.map((st, sIdx) => (
+                    <div
+                      key={st.label}
+                      className={
+                        sIdx > 0
+                          ? "lg:pt-6 lg:mt-6 lg:border-t lg:border-white/12 pl-4 lg:pl-0 border-l border-white/12 lg:border-l-0"
+                          : ""
+                      }
+                    >
+                      <div className="text-[30px] md:text-[34px] leading-[1.1] tracking-[-0.03em] text-white font-normal tabular-nums">
                         {st.value}
                       </div>
-                      <p className="text-[13px] leading-[1.35] text-white/45 mt-1 max-w-[230px]">
+                      <p className="text-[13px] leading-[1.4] text-white/50 mt-2 max-w-[24ch]">
                         {st.label}
                       </p>
                     </div>
                   ))}
                 </div>
-
-                <div className="wv-text-anim">
-                  <button
-                    type="button"
-                    onClick={() => onSelectCase(cs)}
-                    className="inline-flex items-center gap-2 text-[15px] text-[#5553e2] hover:text-white transition-colors cursor-pointer group"
-                  >
-                    <span>Read the case study</span>
-                    <ArrowRight className="group-hover:translate-x-1 transition-transform" />
-                  </button>
-                </div>
               </div>
 
-              {/* Right Large Media Column (aspect ~0.98 editorial frame) */}
-              <div className="lg:col-span-8 xl:col-span-9">
+              {/* Right Large Media Column — tall, wide editorial frame filling viewport with tight side margins */}
+              <div className="w-full">
                 <button
                   type="button"
                   onClick={() => onSelectCase(cs)}
                   onMouseEnter={() => setCursorActive(true)}
                   onMouseLeave={() => setCursorActive(false)}
-                  className="wv-media group relative block w-full aspect-[4/4.08] md:aspect-[1/0.98] rounded-[4px] overflow-hidden bg-[#0d0d0d] cursor-pointer text-left"
+                  className="wv-media group relative block w-full aspect-[4/3] lg:aspect-auto lg:h-[calc(100vh-48px)] lg:min-h-[600px] lg:max-h-[940px] rounded-[6px] overflow-hidden bg-[#0d0d0d] cursor-pointer text-left"
                   aria-label={`View ${cs.client} case study`}
                 >
                   <img
@@ -183,26 +179,26 @@ export default function CaseStudies({ onSelectCase }: CaseStudiesProps) {
                     className="absolute inset-0 pointer-events-none"
                     style={{
                       background:
-                        "linear-gradient(180deg, rgba(0,0,0,0.48) 0%, rgba(0,0,0,0) 28%, rgba(0,0,0,0) 68%, rgba(0,0,0,0.58) 100%)",
+                        "linear-gradient(180deg, rgba(0,0,0,0.42) 0%, rgba(0,0,0,0) 24%, rgba(0,0,0,0) 70%, rgba(0,0,0,0.52) 100%)",
                     }}
                   />
 
                   {/* Client wordmark top-left */}
-                  <span className="absolute top-6 left-6 font-display-wide text-[16px] md:text-[20px] tracking-[-0.03em] text-white drop-shadow">
+                  <span className="absolute top-6 left-6 md:top-7 md:left-7 font-display-wide uppercase text-[17px] md:text-[21px] font-semibold tracking-[0.03em] text-white drop-shadow">
                     {cs.client}
                   </span>
 
                   {/* Solid #f43d06 orange industry badge top-right */}
-                  <span className="absolute top-6 right-6 px-3 py-1.5 rounded-[4px] bg-[#f43d06] text-white text-[13px] md:text-[14px] leading-none tracking-[-0.28px]">
+                  <span className="absolute top-6 right-6 md:top-7 md:right-7 px-3.5 py-2 rounded-[3px] bg-[#f43d06] text-white text-[13px] font-medium leading-none tracking-[-0.01em]">
                     {cs.industry}
                   </span>
 
-                  {/* Dark translucent service pills bottom-right */}
-                  <div className="absolute bottom-6 right-6 flex flex-wrap justify-end gap-2">
+                  {/* Dark rectangular service tags bottom-right */}
+                  <div className="absolute bottom-6 right-6 md:bottom-7 md:right-7 flex flex-wrap justify-end gap-2">
                     {cs.tags.map((tag) => (
                       <span
                         key={tag}
-                        className="px-3 py-1.5 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-white/90 text-[12px] md:text-[13px] tracking-[-0.01em]"
+                        className="px-3.5 py-2 rounded-[4px] bg-black/82 border border-white/10 text-white text-[12px] md:text-[13px] font-medium leading-none tracking-[-0.01em]"
                       >
                         {tag}
                       </span>

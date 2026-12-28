@@ -60,77 +60,93 @@ export default function WhoTransition({ onOpenBooking }: WhoTransitionProps) {
         scrollTrigger: {
           trigger: pin,
           start: "top top",
-          end: "+=3400",
+          end: "+=4200",
           pin: true,
-          scrub: 0.9,
+          scrub: true,
           anticipatePin: 1,
+          invalidateOnRefresh: true,
         },
       });
 
       // Step 1: Hairline #ebe8e1 strokes of D and X draw smoothly in
       if (dStroke) {
-        tl.to(dStroke, { strokeDashoffset: 0, duration: 0.16, ease: "power2.inOut" }, 0);
+        tl.to(dStroke, { strokeDashoffset: 0, duration: 0.12, ease: "power2.inOut" }, 0);
       }
       if (xStroke) {
-        tl.to(xStroke, { strokeDashoffset: 0, duration: 0.18, ease: "power2.inOut" }, 0.02);
+        tl.to(xStroke, { strokeDashoffset: 0, duration: 0.14, ease: "power2.inOut" }, 0.01);
       }
 
       // Step 2: Solid #ebe8e1 fills flood in cleanly
       if (dFill && xFill) {
-        tl.to([dFill, xFill], { opacity: 1, duration: 0.1, ease: "power2.out" }, 0.14);
+        tl.to([dFill, xFill], { opacity: 1, duration: 0.08, ease: "power2.out" }, 0.12);
       }
       if (dStroke && xStroke) {
-        tl.to([dStroke, xStroke], { opacity: 0, duration: 0.08, ease: "power1.out" }, 0.18);
+        tl.to([dStroke, xStroke], { opacity: 0, duration: 0.06, ease: "power1.out" }, 0.15);
       }
 
       // Step 3: D drifts gently left & fades away while X glides smoothly to exact dead-center (950 -> 650)
       if (groupD) {
         tl.to(
           groupD,
-          { x: -130, opacity: 0, duration: 0.14, ease: "power2.inOut" },
-          0.22
+          { x: -130, opacity: 0, duration: 0.12, ease: "power2.inOut" },
+          0.18
         );
       }
       if (groupX) {
         tl.to(
           groupX,
-          { x: -300, duration: 0.16, ease: "power3.inOut" },
-          0.22
+          { x: -300, duration: 0.12, ease: "power3.inOut" },
+          0.18
         );
 
         // Step 4: Centered X zooms seamlessly into the viewer to fill the whole screen
         tl.to(
           groupX,
-          { scale: 34, duration: 0.22, ease: "power3.in" },
-          0.35
+          { scale: 34, duration: 0.16, ease: "power3.in" },
+          0.28
         );
       }
 
-      // Step 5: Seamless cream -> pure #ffffff reveal as X engulfs the screen
+      // Step 5: Seamless pure #ffffff reveal as X engulfs the screen
       tl.to(
         bgWhiteRef.current,
-        { opacity: 1, duration: 0.12, ease: "power2.inOut" },
-        0.48
+        { opacity: 1, duration: 0.08, ease: "power2.inOut" },
+        0.38
       );
       tl.to(
         gridWrap,
-        { opacity: 0, duration: 0.06, ease: "none" },
-        0.56
+        { opacity: 0, duration: 0.04, ease: "none" },
+        0.44
       );
 
-      // Step 6: Giant "WHO WE ARE" horizontal scroll + 7 floating B&W photos
-      tl.fromTo(
-        marqueeRef.current,
-        { opacity: 0, xPercent: 18 },
-        { opacity: 1, xPercent: -42, duration: 0.5, ease: "none" },
-        0.5
-      );
-      tl.fromTo(
-        galleryRef.current,
-        { opacity: 0, xPercent: 52 },
-        { opacity: 1, xPercent: -108, duration: 0.52, ease: "none" },
-        0.51
-      );
+      // Step 6: Pixel-accurate full-width scroll so EVERY letter of "WHO WE ARE" + all 7 photos pass smoothly
+      const marqueeEl = marqueeRef.current;
+      const galleryEl = galleryRef.current;
+      tl.set([marqueeEl, galleryEl], { opacity: 1 }, 0.44);
+      if (marqueeEl) {
+        tl.fromTo(
+          marqueeEl,
+          { x: () => window.innerWidth * 0.14 },
+          {
+            x: () => -(marqueeEl.scrollWidth - window.innerWidth * 0.88),
+            duration: 0.56,
+            ease: "none",
+          },
+          0.44
+        );
+      }
+      if (galleryEl) {
+        tl.fromTo(
+          galleryEl,
+          { x: () => window.innerWidth * 0.22 },
+          {
+            x: () => -(galleryEl.scrollWidth - window.innerWidth * 0.88),
+            duration: 0.56,
+            ease: "none",
+          },
+          0.44
+        );
+      }
     }, pin);
 
     return () => ctx.revert();
@@ -158,46 +174,43 @@ export default function WhoTransition({ onOpenBooking }: WhoTransitionProps) {
           aria-hidden="true"
         />
 
-        {/* Giant black horizontal-scrolling WHO WE ARE typography */}
+        {/* Giant solid black horizontal-scrolling WHO WE ARE typography (w-max for exact scrollWidth travel) */}
         <div
           ref={marqueeRef}
-          className="absolute inset-0 z-20 flex items-center pointer-events-none opacity-0 whitespace-nowrap"
+          className="absolute inset-y-0 left-0 z-20 flex items-center w-max pointer-events-none opacity-0 whitespace-nowrap will-change-transform"
           aria-hidden="true"
         >
-          <span className="font-display-wide text-black text-[clamp(7rem,22vw,20rem)] leading-none tracking-[-0.05em] select-none px-[12vw]">
+          <span className="font-display-wide text-black text-[clamp(8.5rem,25vw,23rem)] leading-[0.88] tracking-[-0.04em] select-none px-[8vw]">
             WHO WE ARE
           </span>
         </div>
 
-        {/* 7 floating B&W documentary studio photographs */}
+        {/* 7 crisp, straight, solid B&W studio photographs layered OVER the giant letters */}
         <div
           ref={galleryRef}
-          className="absolute inset-0 z-30 flex items-center gap-[8vw] px-[10vw] pointer-events-none opacity-0 w-max"
+          className="absolute inset-y-0 left-0 z-30 flex items-center gap-[9vw] px-[10vw] pointer-events-none opacity-0 w-max will-change-transform"
         >
           {TEAM_GALLERY.map((photo, idx) => {
             const offsets = [
-              "translate-y-[-14vh] rotate-[-1.2deg]",
-              "translate-y-[18vh] rotate-[1.4deg]",
-              "translate-y-[-8vh] rotate-[0.8deg]",
-              "translate-y-[12vh] rotate-[-1.5deg]",
-              "translate-y-[-16vh] rotate-[1.2deg]",
-              "translate-y-[14vh] rotate-[-0.8deg]",
-              "translate-y-[-6vh] rotate-[1.1deg]",
+              "translate-y-[18vh]",
+              "translate-y-[-14vh]",
+              "translate-y-[16vh]",
+              "translate-y-[-11vh]",
+              "translate-y-[21vh]",
+              "translate-y-[-14vh]",
+              "translate-y-[12vh]",
             ];
             return (
               <figure
                 key={`${photo.src}-${idx}`}
-                className={`relative shrink-0 w-[min(74vw,480px)] md:w-[clamp(360px,36vw,560px)] aspect-[16/9.3] rounded-[4px] overflow-hidden shadow-[0_24px_70px_rgba(0,0,0,0.22)] bg-[#141414] ${offsets[idx % offsets.length]}`}
+                className={`relative shrink-0 w-[min(68vw,340px)] md:w-[clamp(260px,22vw,370px)] aspect-[16/10] rounded-[6px] overflow-hidden shadow-[0_28px_80px_rgba(0,0,0,0.16)] bg-neutral-200 ${offsets[idx % offsets.length]}`}
               >
                 <img
                   src={photo.src}
                   alt={photo.alt}
-                  className="w-full h-full object-cover grayscale contrast-110"
+                  className="w-full h-full object-cover grayscale contrast-[1.08]"
                   loading="lazy"
                 />
-                <figcaption className="absolute bottom-3 left-3 px-2.5 py-1 rounded-[2px] bg-black/65 text-white text-[11px] tracking-[0.02em]">
-                  {photo.caption}
-                </figcaption>
               </figure>
             );
           })}

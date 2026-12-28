@@ -67,190 +67,160 @@ export default function HeroStage({
     }
 
     const ctx = gsap.context(() => {
-      // Initial off-screen solid 3D-tilted trapezoid state (zero ghosting behind hero)
+      // Full-frame uncropped card: constant scale during rise, then smooth GPU scale zoom to 1.0
       gsap.set(reelCard, {
         autoAlpha: 0,
         yPercent: 108,
-        scale: 0.68,
-        rotateX: 28,
-        borderRadius: "24px",
-        transformOrigin: "center bottom",
+        scale: 0.72,
+        borderRadius: "20px",
+        transformOrigin: "center center",
+        force3D: true,
         pointerEvents: "none",
       });
-      if (reelImg) gsap.set(reelImg, { scale: 1.1 });
-      if (reelCopy) gsap.set(reelCopy, { opacity: 0, y: 24 });
-      if (reelChrome) gsap.set(reelChrome, { opacity: 0, y: -10 });
-      if (reelControls) gsap.set(reelControls, { opacity: 0, y: 10 });
+      if (reelImg) gsap.set(reelImg, { scale: 1.0, force3D: true });
+      if (reelCopy) gsap.set(reelCopy, { opacity: 0, y: 18, force3D: true });
+      if (reelChrome) gsap.set(reelChrome, { opacity: 0, y: -8, force3D: true });
+      if (reelControls) gsap.set(reelControls, { opacity: 0, y: 8, force3D: true });
 
       const tl = gsap.timeline({
-        defaults: { ease: "none" },
+        defaults: { ease: "none", force3D: true },
         scrollTrigger: {
           trigger: stage,
           start: "top top",
           end: "bottom bottom",
-          scrub: 0.9,
-          anticipatePin: 1,
+          // Lenis handles wheel inertia — scrub: true keeps exact 1:1 sub-pixel lock
+          scrub: true,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
             scrollProgRef.current = self.progress;
-            // Prevent off-screen / rising card from swallowing Hero clicks
-            reelCard.style.pointerEvents = self.progress > 0.45 ? "auto" : "none";
+            reelCard.style.pointerEvents = self.progress > 0.5 ? "auto" : "none";
           },
         },
       });
 
-      // 1. Bottom meta bar (Clutch + awards + client marquee) exits FIRST & fast (0.00 -> 0.14)
+      // 1. Bottom meta bar exits first & fast (0.00 -> 0.12)
       if (bottomMeta) {
         tl.to(
           bottomMeta,
           {
             opacity: 0,
-            y: 26,
-            duration: 0.14,
+            y: 22,
+            duration: 0.12,
             ease: "power2.in",
           },
           0.0
         );
       }
 
-      // 2. Split headlines swing outward in 3D perspective + soft blur (matches 00:01.0 -> 00:02.5)
+      // 2. Split headlines swing outward cleanly (pure GPU transform + opacity)
       if (leftHead) {
         tl.to(
           leftHead,
           {
-            x: -56,
-            y: -26,
-            rotationZ: -9,
-            rotationY: 16,
-            filter: "blur(7px)",
+            x: -48,
+            y: -22,
+            rotationZ: -7,
             opacity: 0,
-            duration: 0.34,
+            duration: 0.22,
             ease: "power2.inOut",
           },
-          0.04
+          0.02
         );
       }
       if (rightHead) {
         tl.to(
           rightHead,
           {
-            x: 56,
-            y: -26,
-            rotationZ: 9,
-            rotationY: -16,
-            filter: "blur(7px)",
+            x: 48,
+            y: -22,
+            rotationZ: 7,
             opacity: 0,
-            duration: 0.34,
+            duration: 0.22,
             ease: "power2.inOut",
+          },
+          0.02
+        );
+      }
+
+      // 3. 3D DX logo vanishes completely before the card arrives (0.03 -> 0.24)
+      tl.to(
+        logoWrap,
+        {
+          opacity: 0,
+          scale: 0.85,
+          yPercent: -6,
+          duration: 0.21,
+          ease: "power2.inOut",
+        },
+        0.03
+      );
+
+      // 4. Dim GradientWaves into solid black (0.04 -> 0.26); WebGL pauses at 0.30 freeing GPU
+      if (heroDim) {
+        tl.to(
+          heroDim,
+          {
+            opacity: 1,
+            duration: 0.22,
+            ease: "power1.inOut",
           },
           0.04
         );
       }
 
-      // 3. 3D DX logo stays SHARP while receding behind the rising card (matches 00:01.5 -> 00:05.5)
-      tl.to(
-        logoWrap,
-        {
-          scale: 0.72,
-          yPercent: -10,
-          duration: 0.46,
-          ease: "power2.inOut",
-        },
-        0.04
-      );
-      tl.to(
-        logoWrap,
-        {
-          opacity: 0,
-          duration: 0.22,
-          ease: "power1.inOut",
-        },
-        0.48
-      );
+      // 5. Snap card visible (100% opaque — zero ghosting) right below viewport edge
+      tl.set(reelCard, { autoAlpha: 1 }, 0.18);
 
-      // 4. Smoothly dim GradientWaves into pure black behind the framed floating card
-      if (heroDim) {
-        tl.to(
-          heroDim,
-          {
-            opacity: 0.94,
-            duration: 0.34,
-            ease: "power2.inOut",
-          },
-          0.08
-        );
-      }
-
-      // 5. Snap solid card visible right as it enters bottom edge (100% opaque — zero bleed-through)
-      tl.set(reelCard, { autoAlpha: 1 }, 0.14);
-
-      // 6. Rise up as a dramatic 3D-tilted trapezoid into a centered floating rounded card (0.14 -> 0.50)
+      // 6. Clean straight rise into centered framed window at FIXED scale 0.72 (0.18 -> 0.50)
       tl.to(
         reelCard,
         {
           yPercent: 0,
-          scale: 0.7,
-          rotateX: 0,
-          borderRadius: "20px",
-          duration: 0.36,
-          ease: "power3.out",
+          duration: 0.32,
+          ease: "power2.out",
         },
-        0.14
+        0.18
       );
 
-      // Reveal reel content cleanly as the card arrives in center
+      // Reel headline glides in gently as card arrives at center
       if (reelCopy) {
         tl.to(
           reelCopy,
           {
             opacity: 1,
             y: 0,
-            duration: 0.22,
+            duration: 0.18,
             ease: "power2.out",
           },
-          0.32
+          0.36
         );
       }
 
-      // 7. Brief framed showcase breath (0.50 -> 0.62) mirroring 00:03.5 - 00:05.5
+      // 7. Clean framed breath (0.50 -> 0.58) showing the whole rounded card on pure black
 
-      // 8. Expand smoothly edge-to-edge full-bleed (GPU transform only — zero layout reflow) (0.62 -> 0.90)
+      // 8. Real full-frame cinema zoom to edge-to-edge (0.58 -> 0.86) — zero cropping
       tl.to(
         reelCard,
         {
           scale: 1,
           borderRadius: "0px",
-          transformOrigin: "center center",
           duration: 0.28,
           ease: "power2.inOut",
         },
-        0.62
+        0.58
       );
 
-      // Inner image subtle Ken Burns settle synchronized with rise + expansion
-      if (reelImg) {
-        tl.to(
-          reelImg,
-          {
-            scale: 1.0,
-            duration: 0.72,
-            ease: "power2.out",
-          },
-          0.16
-        );
-      }
-
-      // Chrome & controls appear cleanly as card expands full-bleed
+      // Chrome & controls fade in right as card fills the viewport
       if (reelChrome) {
         tl.to(
           reelChrome,
           {
             opacity: 1,
             y: 0,
-            duration: 0.2,
+            duration: 0.12,
             ease: "power2.out",
           },
-          0.62
+          0.78
         );
       }
       if (reelControls) {
@@ -259,15 +229,15 @@ export default function HeroStage({
           {
             opacity: 1,
             y: 0,
-            duration: 0.2,
+            duration: 0.12,
             ease: "power2.out",
           },
-          0.62
+          0.78
         );
       }
 
-      // Hold full-bleed reel cleanly (0.90 -> 1.00)
-      tl.to({}, { duration: 0.1 }, 0.9);
+      // 9. Locked full-bleed hold (0.86 -> 1.00) so zero black gap shows at the top
+      tl.to({}, { duration: 0.14 }, 0.86);
     }, stage);
 
     return () => ctx.revert();
@@ -313,6 +283,7 @@ export default function HeroStage({
             turbulence={12}
             opacity={0.78}
             dpr={1.5}
+            pauseScrollRef={scrollProgRef}
             style={{ width: "100%", height: "100%" }}
             onIntroComplete={onShardsIntroComplete}
           />
@@ -366,7 +337,7 @@ export default function HeroStage({
               <div className="flex flex-col lg:grid lg:grid-cols-12 items-center justify-between lg:justify-normal min-h-[48vh] lg:min-h-0 lg:-translate-y-[2vh] gap-4">
                 <div
                   ref={leftHeadRef}
-                  className="lg:col-span-4 text-center lg:text-left will-change-[transform,opacity,filter]"
+                  className="lg:col-span-4 text-center lg:text-left will-change-[transform,opacity]"
                 >
                   <h1
                     className="f3-reveal font-display-wide text-white"
@@ -383,7 +354,7 @@ export default function HeroStage({
                 <div className="hidden lg:block lg:col-span-4" />
                 <div
                   ref={rightHeadRef}
-                  className="lg:col-span-4 text-center lg:text-right will-change-[transform,opacity,filter]"
+                  className="lg:col-span-4 text-center lg:text-right will-change-[transform,opacity]"
                 >
                   <p
                     className="f3-reveal font-display-wide text-white"
@@ -481,8 +452,7 @@ export default function HeroStage({
         >
           <div
             ref={reelCardRef}
-            className="relative w-full h-full overflow-hidden bg-[#0a0a0c] shadow-[0_40px_140px_rgba(0,0,0,0.92)] pointer-events-none will-change-transform invisible"
-            style={{ transformStyle: "preserve-3d" }}
+            className="relative w-full h-full overflow-hidden bg-[#0a0a0c] pointer-events-none will-change-transform invisible"
           >
             {/* Ambient animated editorial showreel composition */}
             <img
