@@ -54,13 +54,14 @@ export default function WhoTransition({ onOpenBooking }: WhoTransitionProps) {
       }
       if (dFill) gsap.set(dFill, { opacity: 0 });
       if (xFill) gsap.set(xFill, { opacity: 0 });
-      if (groupX) gsap.set(groupX, { svgOrigin: "950 350", x: 0, scale: 1 });
+      if (groupX) gsap.set(groupX, { x: 0 });
+      gsap.set(gridWrap, { scale: 1, transformOrigin: "center center", force3D: true });
 
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: pin,
           start: "top top",
-          end: "+=4200",
+          end: "+=4400",
           pin: true,
           scrub: true,
           anticipatePin: 1,
@@ -73,66 +74,71 @@ export default function WhoTransition({ onOpenBooking }: WhoTransitionProps) {
         tl.to(dStroke, { strokeDashoffset: 0, duration: 0.12, ease: "power2.inOut" }, 0);
       }
       if (xStroke) {
-        tl.to(xStroke, { strokeDashoffset: 0, duration: 0.14, ease: "power2.inOut" }, 0.01);
+        tl.to(xStroke, { strokeDashoffset: 0, duration: 0.12, ease: "power2.inOut" }, 0.01);
       }
 
       // Step 2: Solid #ebe8e1 fills flood in cleanly
       if (dFill && xFill) {
-        tl.to([dFill, xFill], { opacity: 1, duration: 0.08, ease: "power2.out" }, 0.12);
+        tl.to([dFill, xFill], { opacity: 1, duration: 0.07, ease: "power2.out" }, 0.1);
       }
       if (dStroke && xStroke) {
-        tl.to([dStroke, xStroke], { opacity: 0, duration: 0.06, ease: "power1.out" }, 0.15);
+        tl.to([dStroke, xStroke], { opacity: 0, duration: 0.05, ease: "power1.out" }, 0.13);
       }
 
-      // Step 3: D drifts gently left & fades away while X glides smoothly to exact dead-center (950 -> 650)
+      // Step 3: D drifts gently left & fades out while X glides smoothly to exact dead-center (950 -> 650)
       if (groupD) {
         tl.to(
           groupD,
-          { x: -130, opacity: 0, duration: 0.12, ease: "power2.inOut" },
-          0.18
+          { x: -140, opacity: 0, duration: 0.11, ease: "power2.inOut" },
+          0.16
         );
       }
       if (groupX) {
         tl.to(
           groupX,
-          { x: -300, duration: 0.12, ease: "power3.inOut" },
-          0.18
-        );
-
-        // Step 4: Centered X zooms seamlessly into the viewer to fill the whole screen
-        tl.to(
-          groupX,
-          { scale: 34, duration: 0.16, ease: "power3.in" },
-          0.28
+          { x: -300, duration: 0.11, ease: "power2.inOut" },
+          0.16
         );
       }
 
-      // Step 5: Seamless pure #ffffff reveal as X engulfs the screen
+      // Step 4: Smooth, unmistakable GPU zoom-in on the centered X wrapper until it fills the entire viewport
+      tl.to(
+        gridWrap,
+        {
+          scale: 36,
+          duration: 0.21,
+          ease: "power2.in",
+          force3D: true,
+        },
+        0.27
+      );
+
+      // Step 5: Reveal pure #ffffff ONLY AFTER the X has expanded to engulf the screen
       tl.to(
         bgWhiteRef.current,
-        { opacity: 1, duration: 0.08, ease: "power2.inOut" },
-        0.38
+        { opacity: 1, duration: 0.06, ease: "power1.inOut" },
+        0.45
       );
       tl.to(
         gridWrap,
-        { opacity: 0, duration: 0.04, ease: "none" },
-        0.44
+        { opacity: 0, duration: 0.03, ease: "none" },
+        0.5
       );
 
       // Step 6: Pixel-accurate full-width scroll so EVERY letter of "WHO WE ARE" + all 7 photos pass smoothly
       const marqueeEl = marqueeRef.current;
       const galleryEl = galleryRef.current;
-      tl.set([marqueeEl, galleryEl], { opacity: 1 }, 0.44);
+      tl.set([marqueeEl, galleryEl], { opacity: 1 }, 0.48);
       if (marqueeEl) {
         tl.fromTo(
           marqueeEl,
           { x: () => window.innerWidth * 0.14 },
           {
             x: () => -(marqueeEl.scrollWidth - window.innerWidth * 0.88),
-            duration: 0.56,
+            duration: 0.52,
             ease: "none",
           },
-          0.44
+          0.48
         );
       }
       if (galleryEl) {
@@ -141,10 +147,10 @@ export default function WhoTransition({ onOpenBooking }: WhoTransitionProps) {
           { x: () => window.innerWidth * 0.22 },
           {
             x: () => -(galleryEl.scrollWidth - window.innerWidth * 0.88),
-            duration: 0.56,
+            duration: 0.52,
             ease: "none",
           },
-          0.44
+          0.48
         );
       }
     }, pin);
