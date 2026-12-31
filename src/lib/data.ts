@@ -54,7 +54,7 @@ export const SERVICES: ServiceItem[] = [
     title: "Websites",
     description:
       "Corporate, marketing and commerce sites. Built to convert, easy to change.",
-    href: "#contact",
+    href: "/services/websites",
     deliverables: ["Editorial design", "Next.js & headless CMS", "Motion engineering"],
   },
   {
@@ -62,7 +62,7 @@ export const SERVICES: ServiceItem[] = [
     title: "Mobile apps",
     description:
       "Native iOS, Android and cross-platform apps. Fast to open, hard to delete.",
-    href: "#contact",
+    href: "/services/mobile-applications",
     deliverables: ["iOS & Android", "React Native / Swift", "Design systems"],
   },
   {
@@ -70,7 +70,7 @@ export const SERVICES: ServiceItem[] = [
     title: "Platforms",
     description:
       "Customer portals and enterprise tools that make complex operations easy to read.",
-    href: "#contact",
+    href: "/services/digital-platforms",
     deliverables: ["Data-dense dashboards", "Real-time telemetry", "Scalable architecture"],
   },
   {
@@ -78,7 +78,7 @@ export const SERVICES: ServiceItem[] = [
     title: "AI products",
     description:
       "AI features, agents and automation, shipped with guardrails.",
-    href: "#contact",
+    href: "/services/ai-products-experiences",
     deliverables: ["LLM workflows", "Agentic UX", "Evaluation harnesses"],
   },
 ];
@@ -381,10 +381,10 @@ export const INSIGHTS: InsightItem[] = [
 
 export const MEGA_MENU = {
   whatWeCreate: [
-    { label: "Websites", desc: "Marketing, brand & commerce", href: "#services" },
-    { label: "Mobile applications", desc: "Native iOS, Android & cross-platform", href: "#services" },
-    { label: "Digital platforms", desc: "Portals & enterprise tools", href: "#services" },
-    { label: "AI products and experiences", desc: "Agents, workflows & guardrails", href: "#services" },
+    { label: "Websites", desc: "Marketing, brand & commerce", href: "/services/websites" },
+    { label: "Mobile applications", desc: "Native iOS, Android & cross-platform", href: "/services/mobile-applications" },
+    { label: "Digital platforms", desc: "Portals & enterprise tools", href: "/services/digital-platforms" },
+    { label: "AI products and experiences", desc: "Agents, workflows & guardrails", href: "/services/ai-products-experiences" },
   ],
   capabilities: [
     { label: "Strategy", desc: "Positioning, discovery & roadmaps", href: "#services" },
@@ -398,34 +398,23 @@ export const MEGA_MENU = {
     { label: "Enterprises", desc: "Modernizing flagship products", href: "#who" },
   ],
   workLinks: [
-    { label: "Case studies", href: "#work-v" },
-    { label: "Process", href: "#services" },
-    { label: "Reviews", href: "#testimonials" },
-    { label: "Laboratory", href: "#to-white" },
-    { label: "Clients", href: "#hero" },
+    { label: "Case studies", href: "/work" },
+    { label: "Process", href: "/work/process" },
+    { label: "Reviews", href: "/work/reviews" },
+    { label: "Laboratory", href: "/laboratory" },
+    { label: "Clients", href: "/work/clients" },
   ],
   agencyLinks: [
-    { label: "About", href: "#who" },
-    { label: "Events", href: "#insights" },
-    { label: "Insights", href: "#insights" },
-    { label: "FAQs", href: "#contact" },
-    { label: "UX Crunch", href: "#insights" },
+    { label: "About", href: "/about" },
+    { label: "Events", href: "/events" },
+    { label: "Insights", href: "/insights" },
+    { label: "FAQs", href: "/faq" },
   ],
   recentEvents: [
     { date: "Nov 2026", title: "Craft & AI — London Roundtable" },
     { date: "Oct 2026", title: "Product Systems Summit, Zurich" },
     { date: "Sep 2026", title: "Design Engineering Night, Bratislava" },
     { date: "Aug 2026", title: "Webby Winners Showcase" },
-  ],
-  industries: [
-    "Energy",
-    "AI",
-    "Healthcare",
-    "Media & entertainment",
-    "SaaS",
-    "iGaming",
-    "Automotive",
-    "Real estate",
   ],
 };
 

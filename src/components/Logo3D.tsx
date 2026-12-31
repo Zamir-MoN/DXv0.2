@@ -192,13 +192,74 @@ export default function Logo3D({
 
     loadModel("/models/dx-logo.glb");
 
-    // Subtle smooth pointer tilt (lighting remains 100% static!)
-    const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
-    const onPointerMove = (e: PointerEvent) => {
-      pointer.tx = (e.clientX / window.innerWidth) * 2 - 1;
-      pointer.ty = -(e.clientY / window.innerHeight) * 2 + 1;
+    // Smooth continuous auto-rotation + manual mouse drag + elastic return to start point
+    const wrapAngle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+
+    const ctrl = {
+      dragging: false,
+      returning: false,
+      idleTimer: 0,
+      lastX: 0,
+      lastY: 0,
+      autoAngle: 0,
+      targetY: 0,
+      targetX: 0,
+      curY: 0,
+      curX: 0,
+      autoBlend: 1, // smoothly ramps 0 -> 1 as auto-rotation resumes
     };
+
+    const isInteractiveTarget = (target: EventTarget | null) => {
+      if (!(target instanceof Element)) return false;
+      return Boolean(target.closest("a, button, input, textarea, select, [role='dialog'], [role='button']"));
+    };
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.button !== 0) return;
+      if ((scrollProgressRef?.current ?? 0) > 0.2 || !inView) return;
+      if (isInteractiveTarget(e.target)) return;
+
+      // Capture total visible angle into manual target so drag starts seamlessly with zero jump
+      const currentTotalY = ctrl.autoAngle + ctrl.curY;
+      ctrl.dragging = true;
+      ctrl.returning = false;
+      ctrl.idleTimer = 0;
+      ctrl.lastX = e.clientX;
+      ctrl.lastY = e.clientY;
+      ctrl.autoAngle = 0;
+      ctrl.targetY = currentTotalY;
+      ctrl.curY = currentTotalY;
+      ctrl.targetX = ctrl.curX;
+      ctrl.autoBlend = 0;
+      document.body.style.cursor = "grabbing";
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (!ctrl.dragging) return;
+      const dx = e.clientX - ctrl.lastX;
+      const dy = e.clientY - ctrl.lastY;
+      ctrl.lastX = e.clientX;
+      ctrl.lastY = e.clientY;
+
+      ctrl.targetY += dx * 0.0085;
+      ctrl.targetX = THREE.MathUtils.clamp(ctrl.targetX + dy * 0.0065, -0.78, 0.78);
+    };
+
+    const onPointerUp = () => {
+      if (!ctrl.dragging) return;
+      ctrl.dragging = false;
+      ctrl.returning = true;
+      ctrl.idleTimer = 0.65; // brief calm pause before gliding back to start point
+      // Wrap to shortest angular distance back to 0 (start point)
+      ctrl.targetY = wrapAngle(ctrl.targetY);
+      ctrl.curY = wrapAngle(ctrl.curY);
+      document.body.style.cursor = "";
+    };
+
+    window.addEventListener("pointerdown", onPointerDown, { passive: true });
     window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("pointerup", onPointerUp, { passive: true });
+    window.addEventListener("pointercancel", onPointerUp, { passive: true });
 
     let baseScale = 1.0;
     const applyResponsive = () => {
@@ -248,10 +309,7 @@ export default function Logo3D({
       const dt = Math.min(clock.getDelta(), 0.05);
       const t = clock.elapsedTime;
 
-      pointer.x += (pointer.tx - pointer.x) * Math.min(1, dt * 4.0);
-      pointer.y += (pointer.ty - pointer.y) * Math.min(1, dt * 4.0);
-
-      // Slow, silky entrance once BOTH model is loaded AND AeroShards intro completed
+      // Slow, silky entrance once BOTH model is loaded AND background intro completed
       if (modelLoaded && revealedRef.current && entrance < 1) {
         entrance = Math.min(1, entrance + dt * 0.48);
       }
@@ -261,13 +319,48 @@ export default function Logo3D({
       // Pause WebGL render once the logo has vanished so the showreel zoom gets 100% GPU headroom
       if (sp > 0.32) return;
 
-      const scrollTilt = Math.min(1, sp * 2.1); // peaks early as the card rises
-      const idleY = prefersReduced ? 0 : Math.sin(t * 0.42) * 0.08 * (1 - scrollTilt * 0.7);
-      const idleFloat = prefersReduced ? 0 : Math.sin(t * 0.78) * 0.032 * (1 - scrollTilt * 0.6);
+      const scrollTilt = Math.min(1, sp * 2.1);
+
+      // State machine: dragging -> calm pause -> smooth return to start point (0,0) -> auto-rotate
+      if (ctrl.dragging) {
+        const follow = 1 - Math.exp(-dt * 12);
+        ctrl.curY += (ctrl.targetY - ctrl.curY) * follow;
+        ctrl.curX += (ctrl.targetX - ctrl.curX) * follow;
+      } else if (ctrl.returning) {
+        if (ctrl.idleTimer > 0) {
+          ctrl.idleTimer = Math.max(0, ctrl.idleTimer - dt);
+          const settle = 1 - Math.exp(-dt * 8);
+          ctrl.curY += (ctrl.targetY - ctrl.curY) * settle;
+          ctrl.curX += (ctrl.targetX - ctrl.curX) * settle;
+        } else {
+          // Smooth exponential return to exact front-facing start point (0, 0)
+          const back = 1 - Math.exp(-dt * 3.4);
+          ctrl.targetY = 0;
+          ctrl.targetX = 0;
+          ctrl.curY += (0 - ctrl.curY) * back;
+          ctrl.curX += (0 - ctrl.curX) * back;
+
+          if (Math.abs(ctrl.curY) < 0.004 && Math.abs(ctrl.curX) < 0.004) {
+            ctrl.curY = 0;
+            ctrl.curX = 0;
+            ctrl.returning = false;
+            ctrl.autoAngle = 0;
+            ctrl.autoBlend = 0;
+          }
+        }
+      } else {
+        // Auto-rotate slowly and smoothly (full 360° calm spin)
+        ctrl.autoBlend = Math.min(1, ctrl.autoBlend + dt * 1.1);
+        const speed = prefersReduced ? 0 : 0.32 * ctrl.autoBlend * (1 - scrollTilt * 0.7);
+        ctrl.autoAngle = wrapAngle(ctrl.autoAngle + dt * speed);
+      }
+
+      const idleFloat = prefersReduced ? 0 : Math.sin(t * 0.78) * 0.03 * (1 - scrollTilt * 0.6);
+      const idleBreathX = prefersReduced || ctrl.dragging || ctrl.returning ? 0 : Math.sin(t * 0.55) * 0.035;
 
       pivot.scale.setScalar(baseScale * (0.86 + 0.14 * easeOut));
-      pivot.rotation.y = (1 - easeOut) * -0.4 + idleY + pointer.x * 0.2 + scrollTilt * 0.92;
-      pivot.rotation.x = (1 - easeOut) * 0.1 - pointer.y * 0.1 - scrollTilt * 0.42;
+      pivot.rotation.y = (1 - easeOut) * -0.4 + ctrl.autoAngle + ctrl.curY + scrollTilt * 0.92;
+      pivot.rotation.x = (1 - easeOut) * 0.1 + ctrl.curX + idleBreathX - scrollTilt * 0.42;
       pivot.position.y = 0.28 + idleFloat + (1 - easeOut) * -0.24 + scrollTilt * 0.34;
 
       renderer.render(scene, camera);
@@ -279,7 +372,11 @@ export default function Logo3D({
       cancelAnimationFrame(rafId);
       ro.disconnect();
       io.disconnect();
+      window.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerUp);
+      document.body.style.cursor = "";
       envTex.dispose();
       pmrem.dispose();
       renderer.dispose();

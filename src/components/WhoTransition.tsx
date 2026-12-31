@@ -45,11 +45,11 @@ export default function WhoTransition({ onOpenBooking }: WhoTransitionProps) {
       const groupX = svg.querySelector(".gs-x");
 
       if (dStroke) {
-        const len = dStroke.getTotalLength?.() || 3200;
+        const len = typeof dStroke.getTotalLength === "function" ? dStroke.getTotalLength() : 2600;
         gsap.set(dStroke, { strokeDasharray: len, strokeDashoffset: len, opacity: 1 });
       }
       if (xStroke) {
-        const len = xStroke.getTotalLength?.() || 3400;
+        const len = typeof xStroke.getTotalLength === "function" ? xStroke.getTotalLength() : 2600;
         gsap.set(xStroke, { strokeDasharray: len, strokeDashoffset: len, opacity: 1 });
       }
       if (dFill) gsap.set(dFill, { opacity: 0 });
@@ -85,7 +85,7 @@ export default function WhoTransition({ onOpenBooking }: WhoTransitionProps) {
         tl.to([dStroke, xStroke], { opacity: 0, duration: 0.05, ease: "power1.out" }, 0.13);
       }
 
-      // Step 3: D drifts gently left & fades out while X glides smoothly to exact dead-center (950 -> 650)
+      // Step 3: D drifts gently left & fades out while X glides smoothly to exact dead-center (860 -> 650)
       if (groupD) {
         tl.to(
           groupD,
@@ -96,7 +96,7 @@ export default function WhoTransition({ onOpenBooking }: WhoTransitionProps) {
       if (groupX) {
         tl.to(
           groupX,
-          { x: -300, duration: 0.11, ease: "power2.inOut" },
+          { x: -210, duration: 0.11, ease: "power2.inOut" },
           0.16
         );
       }
@@ -173,10 +173,10 @@ export default function WhoTransition({ onOpenBooking }: WhoTransitionProps) {
           <GridShaperSvg ref={svgRef} />
         </div>
 
-        {/* Cross-fade pure white overlay */}
+        {/* Seamless creamy-white (#ebe8e1) overlay matching the DX mark fill */}
         <div
           ref={bgWhiteRef}
-          className="absolute inset-0 z-[15] bg-white opacity-0 pointer-events-none"
+          className="absolute inset-0 z-[15] bg-[#ebe8e1] opacity-0 pointer-events-none"
           aria-hidden="true"
         />
 
@@ -223,10 +223,10 @@ export default function WhoTransition({ onOpenBooking }: WhoTransitionProps) {
         </div>
       </div>
 
-      {/* Pure white #who editorial statement section */}
+      {/* Creamy-white (#ebe8e1) #who editorial statement section */}
       <section
         id="who"
-        className="relative w-full bg-white text-black py-24 md:py-32 lg:py-40"
+        className="relative w-full bg-[#ebe8e1] text-black py-24 md:py-32 lg:py-40"
       >
         <div className="f3-container">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">

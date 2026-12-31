@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
+import Link from "next/link";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { INSIGHTS } from "@/lib/data";
@@ -52,14 +53,10 @@ export default function Insights({ onOpenBooking }: InsightsProps) {
           <h2 className="text-[22px] md:text-[24px] leading-none tracking-[-0.32px] font-normal text-white">
             Insights <span className="text-white/40 tabular-nums">(52)</span>
           </h2>
-          <button
-            type="button"
-            onClick={onOpenBooking}
-            className="f3-btn-outline"
-          >
+          <Link href="/insights" className="f3-btn-outline">
             <span>All insights</span>
             <ArrowRight />
-          </button>
+          </Link>
         </div>
 
         {/* Asymmetric 2-column layout */}

@@ -122,33 +122,41 @@ export function BrandWordmark({ className = "" }: { className?: string }) {
   );
 }
 
-/** Intricate isometric wireframe SVG illustrations for the 4 Services cards */
+/** Crisp monochrome isometric wireframe SVG illustrations matching the Format-3 reference cards */
 export function ServiceIllustration({ id }: { id: string }) {
   if (id === "websites") {
     return (
       <svg
-        viewBox="0 0 220 140"
+        viewBox="0 0 240 200"
         fill="none"
-        className="w-full h-[140px]"
+        className="w-[210px] md:w-[230px] h-auto text-white/75 group-hover:text-white transition-colors duration-300"
         aria-hidden="true"
       >
-        <g stroke="rgba(255,255,255,0.22)" strokeWidth="1" className="svc-stroke">
-          <path d="M24 58L110 18L196 58L110 98L24 58Z" />
-          <path d="M24 72L110 112L196 72" />
-          <path d="M24 86L110 126L196 86" />
-          <path d="M54 44L140 84" className="svc-stroke-accent" stroke="rgba(255,255,255,0.45)" />
-          <path d="M84 30L170 70" strokeDasharray="3 3" />
-          <rect
-            x="76"
-            y="40"
-            width="68"
-            height="36"
-            transform="rotate(-25 110 58) skewX(25)"
-            className="svc-stroke-accent"
-            stroke="rgba(255,255,255,0.55)"
-          />
-          <circle cx="52" cy="58" r="2.2" fill="#5553e2" stroke="none" />
-          <circle cx="110" cy="30" r="2.2" fill="rgba(255,255,255,0.5)" stroke="none" />
+        <g stroke="currentColor" strokeWidth="1.05" strokeLinecap="round" strokeLinejoin="round">
+          {/* Isometric dock base */}
+          <path d="M24 140L44 128L216 172L194 186Z" />
+          <path d="M24 140V148L194 192V186" />
+          <path d="M194 192L216 178V172" />
+          {/* Browser window back & front extrusion */}
+          <path d="M40 44L48 39L202 79L202 162L194 167" strokeOpacity="0.65" />
+          <path d="M40 44L194 84V167L40 127Z" fill="#0c0c0c" fillOpacity="0.88" />
+          {/* Top bar divider + traffic light dots */}
+          <path d="M40 56L194 96" strokeOpacity="0.6" />
+          <circle cx="51" cy="53" r="1.6" />
+          <circle cx="58" cy="54.8" r="1.6" />
+          <circle cx="65" cy="56.6" r="1.6" />
+          <path d="M77 57.5L154 77.5" strokeOpacity="0.45" />
+          {/* Geometric DX logo mark inside hero pane */}
+          <path d="M56 76L72 80V100L56 96Z" strokeOpacity="0.9" />
+          <path d="M77 81.5L90 105M90 85L77 101.5" strokeOpacity="0.9" />
+          {/* Headline & CTA lines */}
+          <path d="M112 88L166 102" strokeOpacity="0.65" />
+          <path d="M112 97L154 108" strokeOpacity="0.45" />
+          <path d="M112 108L136 114L136 121L112 115Z" strokeOpacity="0.8" />
+          {/* 3 feature cards along bottom */}
+          <path d="M52 108L89 117.5V134L52 124.5Z" strokeOpacity="0.55" />
+          <path d="M97 119.5L134 129V145.5L97 136Z" strokeOpacity="0.55" />
+          <path d="M142 131L179 140.5V157L142 147.5Z" strokeOpacity="0.55" />
         </g>
       </svg>
     );
@@ -156,23 +164,34 @@ export function ServiceIllustration({ id }: { id: string }) {
   if (id === "mobile-apps") {
     return (
       <svg
-        viewBox="0 0 220 140"
+        viewBox="0 0 240 200"
         fill="none"
-        className="w-full h-[140px]"
+        className="w-[210px] md:w-[230px] h-auto text-white/75 group-hover:text-white transition-colors duration-300"
         aria-hidden="true"
       >
-        <g stroke="rgba(255,255,255,0.22)" strokeWidth="1" className="svc-stroke">
-          <path d="M74 36L116 16L154 34L112 54L74 36Z" />
-          <path d="M74 36V102L112 122V54" />
-          <path d="M154 34V100L112 122" />
-          <path
-            d="M82 44L104 54V108L82 98V44Z"
-            className="svc-stroke-accent"
-            stroke="rgba(255,255,255,0.5)"
-          />
-          <path d="M62 56L82 66" strokeDasharray="2 3" />
-          <path d="M138 56L164 44" strokeDasharray="2 3" />
-          <circle cx="112" cy="112" r="2.2" fill="#5553e2" stroke="none" />
+        <g stroke="currentColor" strokeWidth="1.05" strokeLinecap="round" strokeLinejoin="round">
+          {/* Circular dialed turntable pedestal */}
+          <ellipse cx="120" cy="156" rx="68" ry="26" />
+          <path d="M52 156V165C52 179.4 82.4 191 120 191C157.6 191 188 179.4 188 165V156" />
+          <ellipse cx="120" cy="156" rx="46" ry="17" strokeOpacity="0.45" strokeDasharray="3 4" />
+          {/* Small radial tick marks on turntable */}
+          <path d="M72 146L78 148M162 148L168 146M120 132V137M120 175V180M66 164L72 162M168 162L174 164M92 174L96 170M148 174L144 170" strokeOpacity="0.5" />
+          {/* Isometric floating smartphone body */}
+          <path d="M90 22L144 38C150 40 154 46 154 53V144C154 150 149 154 143 152L89 136C83 134 79 128 79 121V30C79 24 84 20 90 22Z" fill="#0c0c0c" />
+          <path d="M90 22L97 18L151 34C157 36 161 42 161 49V140C161 144 158 148 154 150" strokeOpacity="0.65" />
+          {/* Screen frame & Dynamic Island notch */}
+          <path d="M86 33L147 51V140L86 122Z" strokeOpacity="0.55" />
+          <path d="M108 42L125 47" strokeWidth="2.2" />
+          {/* Stacked app UI cards */}
+          <path d="M92 53L140 67V88L92 74Z" strokeOpacity="0.7" />
+          <path d="M98 61L112 65V73L98 69Z" strokeOpacity="0.55" />
+          <path d="M117 67L134 72M117 72L130 76" strokeOpacity="0.45" />
+          <path d="M92 80L140 94V109L92 95Z" strokeOpacity="0.55" />
+          <path d="M92 101L140 115V129L92 115Z" strokeOpacity="0.55" />
+          {/* Bottom tab dots */}
+          <circle cx="101" cy="126" r="1.5" />
+          <circle cx="116" cy="130.5" r="1.5" />
+          <circle cx="131" cy="135" r="1.5" />
         </g>
       </svg>
     );
@@ -180,46 +199,78 @@ export function ServiceIllustration({ id }: { id: string }) {
   if (id === "platforms") {
     return (
       <svg
-        viewBox="0 0 220 140"
+        viewBox="0 0 240 200"
         fill="none"
-        className="w-full h-[140px]"
+        className="w-[210px] md:w-[230px] h-auto text-white/75 group-hover:text-white transition-colors duration-300"
         aria-hidden="true"
       >
-        <g stroke="rgba(255,255,255,0.22)" strokeWidth="1" className="svc-stroke">
-          <path d="M36 92L110 56L184 92L110 128L36 92Z" />
-          <path d="M36 72L110 36L184 72L110 108L36 72Z" />
-          <path
-            d="M36 52L110 16L184 52L110 88L36 52Z"
-            className="svc-stroke-accent"
-            stroke="rgba(255,255,255,0.55)"
-          />
-          <path d="M110 16V128" strokeDasharray="3 3" />
-          <path d="M36 52V92" />
-          <path d="M184 52V92" />
-          <circle cx="110" cy="52" r="2.6" fill="#5553e2" stroke="none" />
+        <g stroke="currentColor" strokeWidth="1.05" strokeLinecap="round" strokeLinejoin="round">
+          {/* Isometric rounded diamond platform deck */}
+          <path d="M120 42L216 98L120 158L24 98Z" />
+          <path d="M24 98V108L120 168L216 108V98" />
+          {/* Connector lines on deck */}
+          <path d="M120 102L74 128M120 102L168 124M120 102L122 68M120 102L72 86" strokeDasharray="3 3" strokeOpacity="0.55" />
+          {/* Database cylinder (back center) */}
+          <ellipse cx="122" cy="54" rx="14" ry="6" fill="#0c0c0c" />
+          <path d="M108 54V72C108 75.3 114.3 78 122 78C129.7 78 136 75.3 136 72V54" />
+          <path d="M108 63C108 66.3 114.3 69 122 69C129.7 69 136 66.3 136 63" strokeOpacity="0.55" />
+          {/* Central cube hub with mini DX */}
+          <path d="M120 74L146 89L120 104L94 89Z" fill="#0c0c0c" />
+          <path d="M94 89V118L120 133V104" fill="#0c0c0c" />
+          <path d="M146 89V118L120 133" fill="#0c0c0c" />
+          <path d="M104 103L112 108V118L104 113Z" strokeOpacity="0.85" />
+          {/* Right server rack tower */}
+          <path d="M168 72L186 82L168 92L150 82Z" fill="#0c0c0c" />
+          <path d="M150 82V122L168 132V92" fill="#0c0c0c" />
+          <path d="M186 82V122L168 132" fill="#0c0c0c" />
+          <path d="M155 96L164 101M155 104L164 109M155 112L164 117" strokeOpacity="0.55" />
+          {/* Left line-chart display panel */}
+          <path d="M40 82L78 66L78 100L40 116Z" fill="#0c0c0c" />
+          <path d="M46 105L54 96L61 98L72 82" strokeOpacity="0.85" />
+          <circle cx="54" cy="96" r="1.4" fill="currentColor" stroke="none" />
+          <circle cx="72" cy="82" r="1.4" fill="currentColor" stroke="none" />
+          {/* Front stacked layers node */}
+          <path d="M120 130L142 142L120 154L98 142Z" fill="#0c0c0c" />
+          <path d="M98 142V148L120 160L142 148V142" />
         </g>
       </svg>
     );
   }
   return (
     <svg
-      viewBox="0 0 220 140"
+      viewBox="0 0 240 200"
       fill="none"
-      className="w-full h-[140px]"
+      className="w-[210px] md:w-[230px] h-auto text-white/75 group-hover:text-white transition-colors duration-300"
       aria-hidden="true"
     >
-      <g stroke="rgba(255,255,255,0.22)" strokeWidth="1" className="svc-stroke">
-        <polygon
-          points="110,16 154,42 154,94 110,120 66,94 66,42"
-          className="svc-stroke-accent"
-          stroke="rgba(255,255,255,0.52)"
+      <g stroke="currentColor" strokeWidth="1.05" strokeLinecap="round" strokeLinejoin="round">
+        {/* Isometric conveyor belt track */}
+        <path d="M30 112L178 158C190 162 204 156 206 146C208 136 198 128 186 124L52 82C40 78 28 84 26 94C24 103 24 109 30 112Z" />
+        <path d="M26 98V110C26 116 32 121 40 124L178 168C190 172 206 165 206 154V146" />
+        {/* Input dashed cubes rolling in */}
+        <path d="M48 92L66 86L82 94L64 100Z" strokeDasharray="3 3" strokeOpacity="0.55" />
+        <path d="M64 100V112M48 92V104L64 112L82 106V94" strokeDasharray="3 3" strokeOpacity="0.45" />
+        {/* Central AI processor box */}
+        <path d="M108 54L142 66L114 82L80 70Z" fill="#0c0c0c" />
+        <path d="M80 70V126L114 140V82" fill="#0c0c0c" />
+        <path d="M142 66V122L114 140" fill="#0c0c0c" />
+        {/* Conveyor archway tunnel exit */}
+        <path d="M122 106L134 99V126L122 133Z" strokeOpacity="0.5" />
+        {/* Signature 4-point AI sparkle star on front face */}
+        <path
+          d="M97 92C98 100 101 103 108 104C101 105 98 108 97 116C96 108 93 105 86 104C93 103 96 100 97 92Z"
+          strokeOpacity="0.95"
         />
-        <polygon points="110,36 138,52 138,84 110,100 82,84 82,52" />
-        <line x1="110" y1="16" x2="110" y2="120" strokeDasharray="3 3" />
-        <line x1="66" y1="42" x2="154" y2="94" strokeDasharray="3 3" />
-        <line x1="154" y1="42" x2="66" y2="94" strokeDasharray="3 3" />
-        <circle cx="110" cy="68" r="5" stroke="#5553e2" strokeWidth="1.4" />
-        <circle cx="110" cy="68" r="2" fill="#5553e2" stroke="none" />
+        {/* Output crisp DX tiles emerging */}
+        <path d="M138 118L158 111L176 118L156 126Z" fill="#0c0c0c" />
+        <path d="M138 118V132L156 140V126" fill="#0c0c0c" />
+        <path d="M176 118V132L156 140" fill="#0c0c0c" />
+        <path d="M150 124L159 120M150 120L159 124" strokeOpacity="0.7" />
+        {/* Rollers detail along lower rail */}
+        <circle cx="52" cy="122" r="2" strokeOpacity="0.45" />
+        <circle cx="78" cy="130" r="2" strokeOpacity="0.45" />
+        <circle cx="152" cy="154" r="2" strokeOpacity="0.45" />
+        <circle cx="180" cy="160" r="2" strokeOpacity="0.45" />
       </g>
     </svg>
   );

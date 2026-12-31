@@ -1,10 +1,20 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  Bookmark,
+  Calendar,
+  Compass,
+  Image as ImageIcon,
+  Info,
+  PenTool,
+  Star,
+} from "lucide-react";
 import { MEGA_MENU } from "@/lib/data";
 import { ArrowRight, BrandWordmark, PlusIcon } from "./Icons";
 
-type MenuKey = "services" | "work" | "agency" | "industries" | null;
+type MenuKey = "services" | "work" | "agency" | null;
 
 interface HeaderProps {
   onOpenBooking: () => void;
@@ -12,10 +22,13 @@ interface HeaderProps {
 }
 
 export default function Header({ onOpenBooking, onSelectCase }: HeaderProps) {
+  const router = useRouter();
+  const pathname = usePathname();
   const [openMenu, setOpenMenu] = useState<MenuKey>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileAccordion, setMobileAccordion] = useState<MenuKey>(null);
   const [hidden, setHidden] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const [pillStyle, setPillStyle] = useState<{ left: number; width: number; opacity: number }>({
     left: 0,
     width: 0,
@@ -30,6 +43,7 @@ export default function Header({ onOpenBooking, onSelectCase }: HeaderProps) {
   useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY;
+      setScrolled(y > 32);
       if (openMenu || mobileOpen) {
         setHidden(false);
         return;
@@ -41,6 +55,7 @@ export default function Header({ onOpenBooking, onSelectCase }: HeaderProps) {
       }
       lastScrollY.current = y;
     };
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, [openMenu, mobileOpen]);
@@ -104,6 +119,14 @@ export default function Header({ onOpenBooking, onSelectCase }: HeaderProps) {
   const navigateHash = (href: string) => {
     setOpenMenu(null);
     setMobileOpen(false);
+    if (href.startsWith("/")) {
+      router.push(href);
+      return;
+    }
+    if (pathname !== "/") {
+      router.push(`/${href}`);
+      return;
+    }
     const target = document.querySelector(href);
     if (target) {
       target.scrollIntoView({ behavior: "smooth" });
@@ -124,25 +147,35 @@ export default function Header({ onOpenBooking, onSelectCase }: HeaderProps) {
         aria-hidden="true"
       />
 
-      {/* Main Header */}
+      {/* Main Header — seamless over hero starfield when at top */}
       <header
-        className="fixed top-0 inset-x-0 bg-black/95 backdrop-blur-md hairline-b"
+        className={`fixed top-0 inset-x-0 hairline-b ${
+          scrolled || openMenu || mobileOpen
+            ? "bg-black/92 backdrop-blur-md"
+            : "bg-transparent"
+        }`}
         style={{
           zIndex: mobileOpen ? 75 : 50,
           height: "var(--nav-h)",
-          borderColor: openMenu ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.04)",
+          borderColor: openMenu
+            ? "rgba(255,255,255,0.08)"
+            : scrolled
+              ? "rgba(255,255,255,0.05)"
+              : "transparent",
           transform: hidden ? "translate3d(0, -100%, 0)" : "translate3d(0, 0, 0)",
-          transition: "transform var(--motion-duration-nav-slide) var(--motion-ease-expo-out), border-color 250ms ease",
+          transition:
+            "transform var(--motion-duration-nav-slide) var(--motion-ease-expo-out), background-color 280ms ease, border-color 250ms ease",
         }}
         onMouseLeave={scheduleClose}
       >
         <div className="f3-container h-full flex items-center justify-between gap-4">
           {/* Logo */}
           <a
-            href="#hero"
+            href="/"
             onClick={(e) => {
               e.preventDefault();
-              window.scrollTo({ top: 0, behavior: "smooth" });
+              if (pathname !== "/") router.push("/");
+              else window.scrollTo({ top: 0, behavior: "smooth" });
             }}
             className="f3-reveal text-white hover:opacity-80 transition-opacity shrink-0"
             style={{ "--rd": "150ms" } as React.CSSProperties}
@@ -210,21 +243,10 @@ export default function Header({ onOpenBooking, onSelectCase }: HeaderProps) {
 
             <button
               type="button"
-              data-open={openMenu === "industries"}
-              onMouseEnter={(e) => handleNavTriggerHover("industries", e)}
-              onClick={() => setOpenMenu((m) => (m === "industries" ? null : "industries"))}
-              className="f3-reveal relative z-10 h-[43px] px-5 rounded-full flex items-center gap-2 text-[16px] leading-[24px] tracking-[-0.32px] text-white cursor-pointer"
-              style={{ "--rd": "660ms" } as React.CSSProperties}
-            >
-              Industries
-            </button>
-
-            <button
-              type="button"
               onMouseEnter={(e) => handleNavTriggerHover(null, e)}
               onClick={() => navigateHash("#contact")}
               className="f3-reveal relative z-10 h-[43px] px-5 rounded-full flex items-center text-[16px] leading-[24px] tracking-[-0.32px] text-white cursor-pointer"
-              style={{ "--rd": "780ms" } as React.CSSProperties}
+              style={{ "--rd": "660ms" } as React.CSSProperties}
             >
               Contact
             </button>
@@ -266,12 +288,13 @@ export default function Header({ onOpenBooking, onSelectCase }: HeaderProps) {
           onMouseEnter={clearCloseTimer}
         >
           <div className="f3-container py-10">
-            <div className="grid grid-cols-3 gap-12">
-              <div>
-                <p className="text-[12px] uppercase tracking-[0.06em] text-white/40 mb-5">
-                  What we create
+            <div className="grid grid-cols-2 max-w-[760px]">
+              <div className="pr-10">
+                <p className="text-[13px] text-white/45 mb-6 flex items-center gap-2 font-normal">
+                  <span>What we create</span>
+                  <Compass size={14} className="text-[#5553e2]" strokeWidth={1.6} />
                 </p>
-                <ul className="space-y-3.5">
+                <ul className="space-y-4">
                   {MEGA_MENU.whatWeCreate.map((item) => (
                     <li key={item.label}>
                       <a
@@ -280,26 +303,21 @@ export default function Header({ onOpenBooking, onSelectCase }: HeaderProps) {
                           e.preventDefault();
                           navigateHash(item.href);
                         }}
-                        className="group flex items-start justify-between gap-3 py-1 hover:text-white transition-colors"
+                        className="text-[16px] text-white font-medium hover:text-white/75 transition-colors inline-block"
                       >
-                        <div>
-                          <div className="text-[16px] text-white font-medium flex items-center gap-2">
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#5553e2]" />
-                            <span className="f3-underline-sweep">{item.label}</span>
-                          </div>
-                          <p className="text-[13px] text-white/45 mt-0.5 pl-3.5">{item.desc}</p>
-                        </div>
+                        {item.label}
                       </a>
                     </li>
                   ))}
                 </ul>
               </div>
 
-              <div>
-                <p className="text-[12px] uppercase tracking-[0.06em] text-white/40 mb-5">
-                  Our capabilities
+              <div className="border-l border-white/10 pl-10">
+                <p className="text-[13px] text-white/45 mb-6 flex items-center gap-2 font-normal">
+                  <span>Our capabilities</span>
+                  <PenTool size={14} className="text-[#5553e2]" strokeWidth={1.6} />
                 </p>
-                <ul className="space-y-3.5">
+                <ul className="space-y-4">
                   {MEGA_MENU.capabilities.map((item) => (
                     <li key={item.label}>
                       <a
@@ -308,39 +326,9 @@ export default function Header({ onOpenBooking, onSelectCase }: HeaderProps) {
                           e.preventDefault();
                           navigateHash(item.href);
                         }}
-                        className="group block py-1"
+                        className="text-[16px] text-white font-medium hover:text-white/75 transition-colors inline-block"
                       >
-                        <div className="text-[16px] text-white font-medium flex items-center gap-2">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#5553e2]" />
-                          <span className="f3-underline-sweep">{item.label}</span>
-                        </div>
-                        <p className="text-[13px] text-white/45 mt-0.5 pl-3.5">{item.desc}</p>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div>
-                <p className="text-[12px] uppercase tracking-[0.06em] text-white/40 mb-5">
-                  Who we partner with
-                </p>
-                <ul className="space-y-3.5">
-                  {MEGA_MENU.partners.map((item) => (
-                    <li key={item.label}>
-                      <a
-                        href={item.href}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          navigateHash(item.href);
-                        }}
-                        className="group block py-1"
-                      >
-                        <div className="text-[16px] text-white font-medium flex items-center gap-2">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#5553e2]" />
-                          <span className="f3-underline-sweep">{item.label}</span>
-                        </div>
-                        <p className="text-[13px] text-white/45 mt-0.5 pl-3.5">{item.desc}</p>
+                        {item.label}
                       </a>
                     </li>
                   ))}
@@ -348,15 +336,15 @@ export default function Header({ onOpenBooking, onSelectCase }: HeaderProps) {
               </div>
             </div>
           </div>
-          <div className="bg-[#0d0d0d] border-t border-white/10">
+          <div className="bg-[#0b0b0d] border-t border-white/8">
             <div className="f3-container py-5 flex items-center justify-between">
-              <span className="text-[14px] text-white/60">
+              <span className="text-[14px] text-white/85">
                 Not sure which service fits your project?
               </span>
               <button
                 type="button"
                 onClick={() => navigateHash("#services")}
-                className="text-[14px] text-white inline-flex items-center gap-2 hover:text-[#5553e2] transition-colors cursor-pointer"
+                className="text-[14px] font-medium text-white inline-flex items-center gap-2 hover:text-[#5553e2] transition-colors cursor-pointer"
               >
                 All services <ArrowRight />
               </button>
@@ -371,12 +359,13 @@ export default function Header({ onOpenBooking, onSelectCase }: HeaderProps) {
           data-open={openMenu === "work"}
           onMouseEnter={clearCloseTimer}
         >
-          <div className="f3-container py-10 grid grid-cols-12 gap-10">
-            <div className="col-span-4">
-              <p className="text-[12px] uppercase tracking-[0.06em] text-white/40 mb-5">
-                Work
+          <div className="f3-container py-10 grid grid-cols-12 gap-0">
+            <div className="col-span-3 pr-8">
+              <p className="text-[13px] text-white/45 mb-6 flex items-center gap-2 font-normal">
+                <span>Work</span>
+                <ImageIcon size={14} className="text-[#5553e2]" strokeWidth={1.6} />
               </p>
-              <ul className="space-y-3">
+              <ul className="space-y-4">
                 {MEGA_MENU.workLinks.map((item) => (
                   <li key={item.label}>
                     <a
@@ -385,15 +374,19 @@ export default function Header({ onOpenBooking, onSelectCase }: HeaderProps) {
                         e.preventDefault();
                         navigateHash(item.href);
                       }}
-                      className="text-[22px] text-white/85 hover:text-white transition-colors inline-flex items-center gap-2 group"
+                      className="text-[16px] font-medium text-white hover:text-white/75 transition-colors inline-block"
                     >
-                      <span className="f3-underline-sweep">{item.label}</span>
+                      {item.label}
                     </a>
                   </li>
                 ))}
               </ul>
             </div>
-            <div className="col-span-8">
+            <div className="col-span-9 border-l border-white/10 pl-10">
+              <p className="text-[13px] text-white/45 mb-5 flex items-center gap-2 font-normal">
+                <span>Featured case study</span>
+                <Star size={14} className="text-[#5553e2]" strokeWidth={1.6} />
+              </p>
               <button
                 type="button"
                 onClick={() => {
@@ -401,28 +394,33 @@ export default function Header({ onOpenBooking, onSelectCase }: HeaderProps) {
                   if (onSelectCase) onSelectCase("alpiq");
                   else navigateHash("#work-v");
                 }}
-                className="group w-full text-left grid grid-cols-12 bg-[#0d0d0d] rounded-[8px] overflow-hidden border border-white/10 hover:border-white/20 transition-colors cursor-pointer"
+                className="group relative block w-full aspect-[16/5.4] min-h-[210px] rounded-[6px] overflow-hidden bg-[#141414] text-left cursor-pointer"
               >
-                <div className="col-span-5 p-8 flex flex-col justify-between">
-                  <div>
-                    <span className="inline-block px-2.5 py-1 rounded-[4px] bg-[#f43d06] text-white text-[12px] font-medium mb-4">
-                      Energy
+                <img
+                  src="/images/case-1.jpg"
+                  alt="Alpiq: a control layer for energy systems"
+                  className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                />
+                <div
+                  className="absolute inset-0 pointer-events-none"
+                  style={{
+                    background:
+                      "linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.12) 45%, rgba(0,0,0,0.72) 100%)",
+                  }}
+                />
+                <div className="absolute top-4 left-4 flex flex-wrap gap-2">
+                  {["Product design", "Software development", "Product strategy"].map((tag) => (
+                    <span
+                      key={tag}
+                      className="px-3 py-1.5 rounded-[4px] bg-black/75 backdrop-blur-sm border border-white/10 text-[12px] font-medium text-white leading-none"
+                    >
+                      {tag}
                     </span>
-                    <h4 className="text-[24px] leading-[1.2] font-medium text-white tracking-[-0.03em]">
-                      Alpiq: a control layer for energy systems
-                    </h4>
-                  </div>
-                  <span className="inline-flex items-center gap-2 text-[14px] text-[#5553e2] mt-6">
-                    Read the case study <ArrowRight />
-                  </span>
+                  ))}
                 </div>
-                <div className="col-span-7 aspect-[16/10] overflow-hidden relative bg-[#141414]">
-                  <img
-                    src="/images/case-1.jpg"
-                    alt="Alpiq energy control system preview"
-                    className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                  />
-                </div>
+                <h4 className="absolute bottom-5 left-5 right-5 text-[20px] md:text-[22px] leading-[1.2] font-medium text-white tracking-[-0.025em]">
+                  Alpiq: a control layer for energy systems
+                </h4>
               </button>
             </div>
           </div>
@@ -435,12 +433,13 @@ export default function Header({ onOpenBooking, onSelectCase }: HeaderProps) {
           data-open={openMenu === "agency"}
           onMouseEnter={clearCloseTimer}
         >
-          <div className="f3-container py-10 grid grid-cols-12 gap-10">
-            <div className="col-span-3">
-              <p className="text-[12px] uppercase tracking-[0.06em] text-white/40 mb-5">
-                Agency
+          <div className="f3-container py-10 grid grid-cols-12 gap-0">
+            <div className="col-span-3 pr-8">
+              <p className="text-[13px] text-white/45 mb-6 flex items-center gap-2 font-normal">
+                <span>Agency</span>
+                <Info size={14} className="text-[#5553e2]" strokeWidth={1.6} />
               </p>
-              <ul className="space-y-3">
+              <ul className="space-y-4">
                 {MEGA_MENU.agencyLinks.map((item) => (
                   <li key={item.label}>
                     <a
@@ -449,7 +448,7 @@ export default function Header({ onOpenBooking, onSelectCase }: HeaderProps) {
                         e.preventDefault();
                         navigateHash(item.href);
                       }}
-                      className="text-[19px] text-white/85 hover:text-white f3-underline-sweep"
+                      className="text-[16px] font-medium text-white hover:text-white/75 transition-colors inline-block"
                     >
                       {item.label}
                     </a>
@@ -457,75 +456,60 @@ export default function Header({ onOpenBooking, onSelectCase }: HeaderProps) {
                 ))}
               </ul>
             </div>
-            <div className="col-span-4 border-l border-white/10 pl-8">
-              <p className="text-[12px] uppercase tracking-[0.06em] text-white/40 mb-5">
-                Recent events
+            <div className="col-span-4 border-l border-white/10 px-8">
+              <p className="text-[13px] text-white/45 mb-6 flex items-center gap-2 font-normal">
+                <span>Recent events</span>
+                <Calendar size={14} className="text-[#5553e2]" strokeWidth={1.6} />
               </p>
-              <ul className="space-y-4">
+              <ul className="space-y-5">
                 {MEGA_MENU.recentEvents.map((ev) => (
-                  <li key={ev.title} className="pb-3 border-b border-white/8 last:border-b-0">
-                    <span className="text-[12px] text-white/40 block">{ev.date}</span>
-                    <span className="text-[15px] text-white/90">{ev.title}</span>
+                  <li key={ev.title}>
+                    <span className="text-[15px] font-medium text-white block leading-snug">
+                      {ev.title}
+                    </span>
+                    <span className="text-[12px] text-white/45 block mt-0.5">
+                      {ev.date}
+                    </span>
                   </li>
                 ))}
               </ul>
             </div>
-            <div className="col-span-5">
+            <div className="col-span-5 border-l border-white/10 pl-8">
+              <p className="text-[13px] text-white/45 mb-5 flex items-center gap-2 font-normal">
+                <span>Featured</span>
+                <Bookmark size={14} className="text-[#5553e2]" strokeWidth={1.6} />
+              </p>
               <a
-                href="#insights"
+                href="/insights"
                 onClick={(e) => {
                   e.preventDefault();
-                  navigateHash("#insights");
+                  navigateHash("/insights");
                 }}
-                className="group block bg-[#0d0d0d] rounded-[8px] overflow-hidden border border-white/10"
+                className="group relative block w-full aspect-[16/8.2] min-h-[210px] rounded-[6px] overflow-hidden bg-[#141414]"
               >
-                <div className="aspect-[16/9] overflow-hidden bg-[#141414]">
-                  <img
-                    src="/images/insight-1.jpg"
-                    alt="Craft is the new scarcity featured essay"
-                    className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                  />
-                </div>
-                <div className="p-5 flex items-center justify-between gap-4">
-                  <div>
-                    <span className="text-[11px] uppercase tracking-[0.06em] text-[#5553e2]">
-                      Featured Essay
-                    </span>
-                    <h4 className="text-[17px] text-white font-medium mt-0.5">
-                      Craft is the new scarcity
-                    </h4>
-                  </div>
-                  <ArrowRight className="text-white/60 group-hover:text-white" />
-                </div>
+                <img
+                  src="/images/insight-1.jpg"
+                  alt="Craft is the new scarcity featured essay"
+                  className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                />
+                <div
+                  className="absolute inset-0 pointer-events-none"
+                  style={{
+                    background:
+                      "linear-gradient(180deg, rgba(0,0,0,0.28) 0%, rgba(0,0,0,0.12) 45%, rgba(0,0,0,0.75) 100%)",
+                  }}
+                />
+                <span className="absolute top-4 left-4 px-3 py-1.5 rounded-[4px] bg-black/75 backdrop-blur-sm border border-white/10 text-[12px] font-medium text-white leading-none">
+                  Featured Essay
+                </span>
+                <h4 className="absolute bottom-5 left-5 right-5 text-[19px] leading-[1.2] font-medium text-white tracking-[-0.02em]">
+                  Craft is the new scarcity
+                </h4>
               </a>
             </div>
           </div>
         </div>
 
-        {/* INDUSTRIES POPOVER */}
-        <div
-          className="f3-mega-panel hidden lg:block absolute left-1/2 -translate-x-1/2 top-full mt-2 w-[340px] bg-[#0d0d0d] border border-white/10 rounded-[8px] shadow-2xl p-6"
-          style={{ zIndex: "var(--z-menu-panel)" }}
-          data-open={openMenu === "industries"}
-          onMouseEnter={clearCloseTimer}
-        >
-          <p className="text-[12px] uppercase tracking-[0.06em] text-white/40 mb-4">
-            Industries we shape
-          </p>
-          <div className="grid grid-cols-1 gap-2">
-            {MEGA_MENU.industries.map((ind) => (
-              <button
-                key={ind}
-                type="button"
-                onClick={() => navigateHash("#work-v")}
-                className="text-left py-2 px-3 rounded-[4px] text-[15px] text-white/80 hover:text-white hover:bg-white/6 flex items-center justify-between transition-colors cursor-pointer"
-              >
-                <span>{ind}</span>
-                <span className="w-1.5 h-1.5 rounded-full bg-[#5553e2]/70" />
-              </button>
-            ))}
-          </div>
-        </div>
       </header>
 
       {/* ================================================================
@@ -558,11 +542,6 @@ export default function Header({ onOpenBooking, onSelectCase }: HeaderProps) {
                 key: "agency" as MenuKey,
                 title: "Agency",
                 items: MEGA_MENU.agencyLinks,
-              },
-              {
-                key: "industries" as MenuKey,
-                title: "Industries",
-                items: MEGA_MENU.industries.map((label) => ({ label, href: "#work-v" })),
               },
             ] as const
           ).map((group) => {

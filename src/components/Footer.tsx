@@ -108,20 +108,20 @@ export default function Footer({ onOpenBooking }: FooterProps) {
     {
       title: "Delta X",
       links: [
-        { label: "About", href: "#who" },
-        { label: "Case studies", href: "#work-v" },
-        { label: "Clients", href: "#hero" },
-        { label: "Process", href: "#services" },
+        { label: "About", href: "/about" },
+        { label: "Case studies", href: "/work" },
+        { label: "Clients", href: "/work/clients" },
+        { label: "Process", href: "/work/process" },
       ],
     },
     {
       title: "More",
       links: [
-        { label: "Laboratory", href: "#to-white" },
-        { label: "Reviews", href: "#testimonials" },
-        { label: "Events", href: "#insights" },
-        { label: "FAQs", href: "#contact" },
-        { label: "Insights", href: "#insights" },
+        { label: "Laboratory", href: "/laboratory" },
+        { label: "Reviews", href: "/work/reviews" },
+        { label: "Events", href: "/events" },
+        { label: "FAQs", href: "/faq" },
+        { label: "Insights", href: "/insights" },
       ],
     },
     {
